@@ -1,0 +1,1374 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Справочник по администрированию ALT Linux</title>
+<style>
+  :root {
+    --bg: #0f141c;
+    --bg-card: #161d28;
+    --bg-elev: #1d2635;
+    --bg-code: #0b0f16;
+    --border: #2a364a;
+    --text: #e6edf3;
+    --text-muted: #93a3b8;
+    --accent: #4ea1ff;
+    --accent-bg: rgba(78, 161, 255, 0.14);
+    --var-text: #ffd166;
+    --var-bg: rgba(255, 209, 102, 0.14);
+    --ok: #3fb950;
+    --ok-bg: rgba(63, 185, 80, 0.14);
+    --warn: #f0883e;
+    --warn-bg: rgba(240, 136, 62, 0.12);
+    --err: #f85149;
+    --err-bg: rgba(248, 81, 73, 0.14);
+    --radius: 10px;
+    --font-ui: system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, Cantarell, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  }
+
+  [data-theme="light"] {
+    --bg: #f4f6f9;
+    --bg-card: #ffffff;
+    --bg-elev: #eef2f7;
+    --bg-code: #18202c;
+    --border: #d4dce6;
+    --text: #1b2430;
+    --text-muted: #5a6a7e;
+    --accent: #0969da;
+    --accent-bg: rgba(9, 105, 218, 0.1);
+    --var-text: #ffdf7e;
+    --var-bg: rgba(255, 223, 126, 0.18);
+    --ok: #1a7f37;
+    --ok-bg: rgba(26, 127, 55, 0.12);
+    --warn: #bc4c00;
+    --warn-bg: rgba(188, 76, 0, 0.1);
+    --err: #cf222e;
+    --err-bg: rgba(207, 34, 46, 0.1);
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-ui);
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  /* Header */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--bg-card);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    font-size: 15px;
+  }
+  .badge {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: var(--accent-bg);
+    color: var(--accent);
+    border: 1px solid var(--border);
+  }
+  .top-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  /* Buttons */
+  button {
+    font-family: inherit;
+    font-size: 13px;
+    cursor: pointer;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background: var(--bg-elev);
+    color: var(--text);
+    padding: 6px 11px;
+    transition: background 0.15s, border-color 0.15s, transform 0.05s;
+  }
+  button:hover { border-color: var(--accent); }
+  button:active { transform: translateY(1px); }
+  button.primary {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+    font-weight: 600;
+  }
+  button.primary:hover { opacity: 0.92; }
+  button.copied {
+    background: var(--ok) !important;
+    border-color: var(--ok) !important;
+    color: #fff !important;
+  }
+  button.preset-active {
+    background: var(--accent-bg);
+    border-color: var(--accent);
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .container {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 16px;
+  }
+
+  /* Config panel */
+  .config-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 16px;
+    overflow: hidden;
+  }
+  .config-header {
+    padding: 11px 16px;
+    background: var(--bg-elev);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    cursor: pointer;
+    user-select: none;
+  }
+  .config-header h2 {
+    margin: 0;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .presets {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .config-body {
+    padding: 14px 16px;
+    border-top: 1px solid var(--border);
+  }
+  .config-body.collapsed { display: none; }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 10px 14px;
+  }
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .field label {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+  .field input {
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 9px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+  }
+  .field input:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+  .field input.invalid {
+    border-color: var(--err);
+    background: var(--err-bg);
+  }
+  .field .hint {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+  }
+  .field .hint.err { color: var(--err); }
+
+  details.sub-config {
+    margin-top: 12px;
+    border: 1px dashed var(--border);
+    border-radius: 8px;
+    padding: 8px 12px;
+  }
+  details.sub-config summary {
+    cursor: pointer;
+    font-size: 12.5px;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+  details.sub-config[open] summary { margin-bottom: 10px; }
+
+  /* Summary IP Table */
+  .summary-table-wrap {
+    margin-top: 12px;
+    overflow-x: auto;
+  }
+  table.ip-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+    font-family: var(--font-mono);
+  }
+  table.ip-table th, table.ip-table td {
+    border: 1px solid var(--border);
+    padding: 5px 8px;
+    text-align: left;
+  }
+  table.ip-table th {
+    background: var(--bg-elev);
+    font-family: var(--font-ui);
+    font-size: 11.5px;
+    color: var(--text-muted);
+  }
+
+  /* VM Tabs */
+  .tabs {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 6px;
+    margin-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .tab-btn {
+    white-space: nowrap;
+    padding: 8px 13px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    background: var(--bg-card);
+  }
+  .tab-btn.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+  .tab-progress {
+    font-size: 11px;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.22);
+  }
+  .tab-btn:not(.active) .tab-progress {
+    background: var(--bg-elev);
+    color: var(--text-muted);
+  }
+  .tab-btn.done-all:not(.active) .tab-progress {
+    background: var(--ok-bg);
+    color: var(--ok);
+  }
+
+  /* VM Header */
+  .vm-banner {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 16px;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .vm-banner h1 {
+    margin: 0 0 2px 0;
+    font-size: 18px;
+  }
+  .vm-meta {
+    font-size: 12.5px;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+  }
+
+  /* Step Cards */
+  .step-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 14px;
+    overflow: hidden;
+    transition: opacity 0.2s, border-color 0.2s;
+  }
+  .step-card.completed {
+    border-color: var(--ok);
+    opacity: 0.78;
+  }
+  .step-head {
+    padding: 10px 14px;
+    background: var(--bg-elev);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .step-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .step-check {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--ok);
+    cursor: pointer;
+  }
+  .step-title {
+    font-weight: 700;
+    font-size: 14px;
+  }
+  .step-tag {
+    font-size: 11px;
+    padding: 2px 6px;
+    border-radius: 5px;
+    background: var(--bg);
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+  }
+  .step-tag.verify {
+    background: var(--ok-bg);
+    color: var(--ok);
+    border-color: transparent;
+  }
+
+  .step-body {
+    padding: 12px 14px;
+  }
+  .step-note {
+    margin: 0 0 10px 0;
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+  .step-note code {
+    font-family: var(--font-mono);
+    background: var(--bg-elev);
+    padding: 1px 5px;
+    border-radius: 4px;
+    color: var(--text);
+  }
+
+  /* Code block */
+  .code-wrap {
+    position: relative;
+    background: var(--bg-code);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  pre.code {
+    margin: 0;
+    padding: 12px 14px;
+    overflow-x: auto;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    line-height: 1.5;
+    color: #e6edf3;
+    white-space: pre;
+    tab-size: 2;
+  }
+  .var-hl {
+    color: var(--var-text);
+    background: var(--var-bg);
+    padding: 0 3px;
+    border-radius: 3px;
+    font-weight: 600;
+  }
+
+  /* Expected output / Troubleshooting */
+  .expected {
+    margin-top: 9px;
+    padding: 8px 11px;
+    border-radius: 7px;
+    background: var(--ok-bg);
+    border-left: 3px solid var(--ok);
+    font-size: 12.5px;
+  }
+  .expected strong { color: var(--ok); }
+
+  details.trouble {
+    margin-top: 9px;
+    padding: 8px 11px;
+    border-radius: 7px;
+    background: var(--warn-bg);
+    border-left: 3px solid var(--warn);
+    font-size: 12.5px;
+  }
+  details.trouble summary {
+    cursor: pointer;
+    font-weight: 600;
+    color: var(--warn);
+  }
+  details.trouble ul {
+    margin: 6px 0 0 18px;
+    padding: 0;
+  }
+  details.trouble li { margin-bottom: 4px; }
+  details.trouble code {
+    font-family: var(--font-mono);
+    background: rgba(0,0,0,0.2);
+    padding: 1px 4px;
+    border-radius: 4px;
+  }
+
+  .footer-note {
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 12px;
+    padding: 18px 0 30px;
+  }
+
+  @media (max-width: 640px) {
+    .container { padding: 10px; }
+    .topbar { padding: 8px 12px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span>ALT Linux · Справочник администратора</span>
+    <span class="badge">v1.0</span>
+    <span class="badge" id="overallProgress">0 / 0</span>
+  </div>
+  <div class="top-actions">
+    <button type="button" id="btnToggleConfig">Параметры стенда</button>
+    <button type="button" id="btnResetChecks">Сбросить галочки</button>
+    <button type="button" id="btnTheme">Светлая тема</button>
+  </div>
+</header>
+
+<main class="container">
+  <!-- Parameter Configurator -->
+  <section class="config-card">
+    <div class="config-header" id="configHeader">
+      <h2>
+        <span id="configArrow">▼</span>
+        Параметры стенда (подставляются во все команды автоматически)
+      </h2>
+      <div class="presets" id="presetsBar">
+        <button type="button" data-preset="base">Базовый (PDF)</button>
+      </div>
+    </div>
+
+    <div class="config-body" id="configBody">
+      <div class="form-grid" id="mainFields"></div>
+
+      <details class="sub-config">
+        <summary>Имена сетевых интерфейсов (раскрыть, если отличаются от enp7s1 / enp7s2 / enp7s3)</summary>
+        <div class="form-grid" id="ifaceFields"></div>
+      </details>
+
+      <details class="sub-config">
+        <summary>Сводная таблица вычисленных IP-адресов и масок</summary>
+        <div class="summary-table-wrap" id="ipSummaryTable"></div>
+      </details>
+    </div>
+  </section>
+
+  <!-- VM Tabs -->
+  <nav class="tabs" id="vmTabs"></nav>
+
+  <!-- Active VM content -->
+  <section id="vmContent"></section>
+</main>
+
+<script>
+(function () {
+  'use strict';
+
+  var STORAGE_KEY = 'alt_admin_handbook_v1';
+
+  /* ==================== PRESETS ==================== */
+  var PRESETS = {
+    base: {
+      DOMAIN: 'au-team.irpo',
+      TZ: 'Europe/Moscow',
+      ISP_HQ_CIDR: '172.16.1.0/28',
+      ISP_BR_CIDR: '172.16.2.0/28',
+      VLAN_SRV: '100',
+      HQ_SRV_CIDR: '192.168.100.0/27',
+      VLAN_CLI: '200',
+      HQ_CLI_CIDR: '192.168.200.0/27',
+      VLAN_MGMT: '999',
+      HQ_MGMT_CIDR: '192.168.99.0/29',
+      BR_LAN_CIDR: '192.168.20.0/28',
+      GRE_CIDR: '10.10.10.0/30',
+      RTR_USER: 'net_admin',
+      SRV_USER: 'sshuser',
+      SRV_UID: '2026',
+      PASS: 'P@ssw0rd',
+      SSH_PORT: '2026',
+      OSPF_KEY: 'P@ssw0rd',
+      DNS_FWD: '77.88.8.7',
+      IF_WAN: 'enp7s1',
+      IF_LAN1: 'enp7s2',
+      IF_LAN2: 'enp7s3',
+      IF_SRV: 'enp7s1'
+    }
+  };
+
+  var MAIN_FIELDS = [
+    { key: 'DOMAIN', label: 'Домен (DNS-суффикс)', placeholder: 'au-team.irpo' },
+    { key: 'TZ', label: 'Часовой пояс', placeholder: 'Europe/Moscow' },
+    { key: 'ISP_HQ_CIDR', label: 'Сеть ISP ↔ HQ-RTR (CIDR)', cidr: true },
+    { key: 'ISP_BR_CIDR', label: 'Сеть ISP ↔ BR-RTR (CIDR)', cidr: true },
+    { key: 'VLAN_SRV', label: 'VLAN ID: HQ-SRV', placeholder: '100' },
+    { key: 'HQ_SRV_CIDR', label: 'Сеть HQ-SRV (CIDR)', cidr: true },
+    { key: 'VLAN_CLI', label: 'VLAN ID: HQ-CLI (DHCP)', placeholder: '200' },
+    { key: 'HQ_CLI_CIDR', label: 'Сеть HQ-CLI (CIDR)', cidr: true },
+    { key: 'VLAN_MGMT', label: 'VLAN ID: Mgmt', placeholder: '999' },
+    { key: 'HQ_MGMT_CIDR', label: 'Сеть Mgmt (CIDR)', cidr: true },
+    { key: 'BR_LAN_CIDR', label: 'Локальная сеть BR-SRV (CIDR)', cidr: true },
+    { key: 'GRE_CIDR', label: 'Туннель GRE tun0 (CIDR)', cidr: true },
+    { key: 'SRV_USER', label: 'Пользователь серверов (SSH)', placeholder: 'sshuser' },
+    { key: 'SSH_PORT', label: 'Порт SSH на серверах', placeholder: '2026' },
+    { key: 'SRV_UID', label: 'UID пользователя серверов', placeholder: '2026' },
+    { key: 'RTR_USER', label: 'Пользователь роутеров', placeholder: 'net_admin' },
+    { key: 'PASS', label: 'Пароль пользователей', placeholder: 'P@ssw0rd' },
+    { key: 'OSPF_KEY', label: 'Ключ MD5 OSPF', placeholder: 'P@ssw0rd' }
+  ];
+
+  var IFACE_FIELDS = [
+    { key: 'IF_WAN', label: 'WAN интерфейс (ISP/RTR)', placeholder: 'enp7s1' },
+    { key: 'IF_LAN1', label: 'LAN1 / Транк (ISP→HQ, RTR LAN)', placeholder: 'enp7s2' },
+    { key: 'IF_LAN2', label: 'LAN2 (ISP→BR)', placeholder: 'enp7s3' },
+    { key: 'IF_SRV', label: 'Интерфейс на HQ-SRV / BR-SRV', placeholder: 'enp7s1' },
+    { key: 'DNS_FWD', label: 'Внешний DNS-форвардер', placeholder: '77.88.8.7' }
+  ];
+
+  /* ==================== CIDR CALCULATOR ==================== */
+  function intToIp(num) {
+    return [
+      (num >>> 24) & 255,
+      (num >>> 16) & 255,
+      (num >>> 8) & 255,
+      num & 255
+    ].join('.');
+  }
+
+  function parseCIDR(cidrStr) {
+    var s = (cidrStr || '').trim();
+    var m = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})\/(\d{1,2})$/.exec(s);
+    if (!m) return { valid: false, raw: s };
+    var o1 = +m[1], o2 = +m[2], o3 = +m[3], o4 = +m[4], p = +m[5];
+    if (o1 > 255 || o2 > 255 || o3 > 255 || o4 > 255 || p < 8 || p > 30) {
+      return { valid: false, raw: s };
+    }
+    var ipInt = (((o1 << 24) | (o2 << 16) | (o3 << 8) | o4) >>> 0);
+    var maskInt = (p === 0 ? 0 : (0xffffffff << (32 - p))) >>> 0;
+    var netInt = (ipInt & maskInt) >>> 0;
+    var bcastInt = (netInt | (~maskInt >>> 0)) >>> 0;
+    var hostCount = Math.max(0, bcastInt - netInt - 1);
+
+    var ip1Int = (netInt + 1) >>> 0;
+    var ip2Int = (netInt + 2) >>> 0;
+
+    // Safe DHCP range inside usable hosts
+    var dStartOff = hostCount >= 28 ? 10 : (hostCount >= 12 ? 5 : 3);
+    var dEndOff = hostCount >= 28 ? 25 : Math.max(dStartOff + 1, hostCount - 2);
+    if (dEndOff > hostCount) dEndOff = hostCount;
+
+    var netStr = intToIp(netInt);
+    var netOctets = netStr.split('.');
+    var ip1Str = intToIp(ip1Int);
+    var ip2Str = intToIp(ip2Int);
+    var dStartStr = intToIp((netInt + dStartOff) >>> 0);
+    var dEndStr = intToIp((netInt + dEndOff) >>> 0);
+
+    return {
+      valid: true,
+      raw: netStr + '/' + p,
+      network: netStr,
+      prefix: String(p),
+      netmask: intToIp(maskInt),
+      ip1: ip1Str,
+      ip2: ip2Str,
+      ip1Cidr: ip1Str + '/' + p,
+      ip2Cidr: ip2Str + '/' + p,
+      dhcpStart: dStartStr,
+      dhcpEnd: dEndStr,
+      revZone: netOctets[2] + '.' + netOctets[1] + '.' + netOctets[0] + '.in-addr.arpa',
+      ip1Last: String(ip1Int & 255),
+      ip2Last: String(ip2Int & 255),
+      dhcpStartLast: String(((netInt + dStartOff) >>> 0) & 255),
+      hosts: hostCount
+    };
+  }
+
+  function computeVars(cfg) {
+    var ispHq = parseCIDR(cfg.ISP_HQ_CIDR);
+    var ispBr = parseCIDR(cfg.ISP_BR_CIDR);
+    var hqSrv = parseCIDR(cfg.HQ_SRV_CIDR);
+    var hqCli = parseCIDR(cfg.HQ_CLI_CIDR);
+    var hqMgmt = parseCIDR(cfg.HQ_MGMT_CIDR);
+    var brLan = parseCIDR(cfg.BR_LAN_CIDR);
+    var gre = parseCIDR(cfg.GRE_CIDR);
+
+    function v(obj, prop, fb) { return obj && obj.valid ? obj[prop] : fb; }
+
+    return {
+      _parsed: {
+        ISP_HQ_CIDR: ispHq,
+        ISP_BR_CIDR: ispBr,
+        HQ_SRV_CIDR: hqSrv,
+        HQ_CLI_CIDR: hqCli,
+        HQ_MGMT_CIDR: hqMgmt,
+        BR_LAN_CIDR: brLan,
+        GRE_CIDR: gre
+      },
+      DOMAIN: cfg.DOMAIN,
+      TZ: cfg.TZ,
+      RTR_USER: cfg.RTR_USER,
+      SRV_USER: cfg.SRV_USER,
+      SRV_UID: cfg.SRV_UID,
+      PASS: cfg.PASS,
+      SSH_PORT: cfg.SSH_PORT,
+      OSPF_KEY: cfg.OSPF_KEY,
+      DNS_FWD: cfg.DNS_FWD,
+      IF_WAN: cfg.IF_WAN,
+      IF_LAN1: cfg.IF_LAN1,
+      IF_LAN2: cfg.IF_LAN2,
+      IF_SRV: cfg.IF_SRV,
+      VLAN_SRV: cfg.VLAN_SRV,
+      VLAN_CLI: cfg.VLAN_CLI,
+      VLAN_MGMT: cfg.VLAN_MGMT,
+
+      ISP_HQ_NET: v(ispHq, 'raw', cfg.ISP_HQ_CIDR),
+      ISP_HQ_IP: v(ispHq, 'ip1', '172.16.1.1'),
+      ISP_HQ_IP_CIDR: v(ispHq, 'ip1Cidr', '172.16.1.1/28'),
+      HQ_RTR_WAN_IP: v(ispHq, 'ip2', '172.16.1.2'),
+      HQ_RTR_WAN_CIDR: v(ispHq, 'ip2Cidr', '172.16.1.2/28'),
+
+      ISP_BR_NET: v(ispBr, 'raw', cfg.ISP_BR_CIDR),
+      ISP_BR_IP: v(ispBr, 'ip1', '172.16.2.1'),
+      ISP_BR_IP_CIDR: v(ispBr, 'ip1Cidr', '172.16.2.1/28'),
+      BR_RTR_WAN_IP: v(ispBr, 'ip2', '172.16.2.2'),
+      BR_RTR_WAN_CIDR: v(ispBr, 'ip2Cidr', '172.16.2.2/28'),
+
+      HQ_SRV_NET: v(hqSrv, 'raw', cfg.HQ_SRV_CIDR),
+      HQ_SRV_GW: v(hqSrv, 'ip1', '192.168.100.1'),
+      HQ_SRV_GW_CIDR: v(hqSrv, 'ip1Cidr', '192.168.100.1/27'),
+      HQ_SRV_IP: v(hqSrv, 'ip2', '192.168.100.2'),
+      HQ_SRV_IP_CIDR: v(hqSrv, 'ip2Cidr', '192.168.100.2/27'),
+      HQ_SRV_REV_ZONE: v(hqSrv, 'revZone', '100.168.192.in-addr.arpa'),
+      HQ_SRV_GW_LAST: v(hqSrv, 'ip1Last', '1'),
+      HQ_SRV_IP_LAST: v(hqSrv, 'ip2Last', '2'),
+
+      HQ_CLI_NET: v(hqCli, 'raw', cfg.HQ_CLI_CIDR),
+      HQ_CLI_NETWORK: v(hqCli, 'network', '192.168.200.0'),
+      HQ_CLI_MASK: v(hqCli, 'netmask', '255.255.255.224'),
+      HQ_CLI_GW: v(hqCli, 'ip1', '192.168.200.1'),
+      HQ_CLI_GW_CIDR: v(hqCli, 'ip1Cidr', '192.168.200.1/27'),
+      HQ_CLI_DHCP_START: v(hqCli, 'dhcpStart', '192.168.200.10'),
+      HQ_CLI_DHCP_END: v(hqCli, 'dhcpEnd', '192.168.200.25'),
+      HQ_CLI_REV_ZONE: v(hqCli, 'revZone', '200.168.192.in-addr.arpa'),
+      HQ_CLI_DHCP_START_LAST: v(hqCli, 'dhcpStartLast', '10'),
+
+      HQ_MGMT_NET: v(hqMgmt, 'raw', cfg.HQ_MGMT_CIDR),
+      HQ_MGMT_GW_CIDR: v(hqMgmt, 'ip1Cidr', '192.168.99.1/29'),
+
+      BR_LAN_NET: v(brLan, 'raw', cfg.BR_LAN_CIDR),
+      BR_LAN_GW: v(brLan, 'ip1', '192.168.20.1'),
+      BR_LAN_GW_CIDR: v(brLan, 'ip1Cidr', '192.168.20.1/28'),
+      BR_SRV_IP: v(brLan, 'ip2', '192.168.20.2'),
+      BR_SRV_IP_CIDR: v(brLan, 'ip2Cidr', '192.168.20.2/28'),
+
+      GRE_NET: v(gre, 'raw', cfg.GRE_CIDR),
+      GRE_HQ_IP: v(gre, 'ip1', '10.10.10.1'),
+      GRE_HQ_CIDR: v(gre, 'ip1Cidr', '10.10.10.1/30'),
+      GRE_BR_IP: v(gre, 'ip2', '10.10.10.2'),
+      GRE_BR_CIDR: v(gre, 'ip2Cidr', '10.10.10.2/30')
+    };
+  }
+
+  /* ==================== MACHINES DATA (Module 1) ==================== */
+  /* Add EcoRouter or Module 2/3 simply by appending items to MACHINES */
+  var MACHINES = [
+    {
+      id: 'prep',
+      tab: '0. Proxmox',
+      title: 'Подготовка ВМ в Proxmox и консоль xterm.js',
+      meta: 'Делается один раз для каждой ВМ (ISP, HQ-RTR, BR-RTR, HQ-SRV, BR-SRV)',
+      steps: [
+        {
+          id: 'prep-1',
+          title: 'Включить вставку (Serial Port 0 + xterm.js)',
+          note: 'В веб-интерфейсе Proxmox для каждой консольной ВМ:<br>1) Вкладка <code>Snapshots</code> → при необходимости сделать <code>Rollback</code> на базовый снимок.<br>2) Вкладка <code>Hardware</code> → <code>Add</code> → <code>Serial Port</code> (выбрать <code>0</code>) → перезагрузить ВМ.<br>3) Кнопка <code>Console</code> (стрелка вниз) → <code>xterm.js</code>. Вставка работает через <code>Shift+Insert</code> или ПКМ → Paste.',
+          code: 'ip -br link\nstty cols 140 rows 40',
+          expected: 'Видны реальные имена интерфейсов (обычно enp7s1, enp7s2, enp7s3). Если на площадке имена другие — раскрой «Имена сетевых интерфейсов» выше и поменяй их один раз.',
+          trouble: [
+            'Если консоль xterm.js зависла на чёрном экране — нажми Enter один раз.',
+            'Если Serial Port 0 добавлен на работающую ВМ, её нужно именно выключить (Stop) и запустить (Start), а не просто перезагрузить.'
+          ]
+        }
+      ]
+    },
+    {
+      id: 'isp',
+      tab: '1. ISP',
+      title: 'ISP — Граничный маршрутизатор провайдера',
+      meta: 'FQDN: isp.{{DOMAIN}} · WAN: {{IF_WAN}} (DHCP) · HQ: {{ISP_HQ_IP_CIDR}} · BR: {{ISP_BR_IP_CIDR}}',
+      steps: [
+        {
+          id: 'isp-1',
+          title: '1. Имя хоста и часовой пояс',
+          code: 'hostnamectl set-hostname isp.{{DOMAIN}}\ntimedatectl set-timezone {{TZ}}',
+          expected: 'Без ошибок. Приглашение обновится при новом входе (или вручную: exec bash).'
+        },
+        {
+          id: 'isp-2',
+          title: '2. Сетевые интерфейсы (etcnet)',
+          note: '<code>{{IF_WAN}}</code> получает адрес по DHCP от Proxmox. Настраиваем <code>{{IF_LAN1}}</code> (к HQ-RTR) и <code>{{IF_LAN2}}</code> (к BR-RTR).',
+          code: 'mkdir -p /etc/net/ifaces/{{IF_LAN1}} /etc/net/ifaces/{{IF_LAN2}}\ncat << \'EOF\' > /etc/net/ifaces/{{IF_LAN1}}/options\nTYPE=eth\nBOOTPROTO=static\nONBOOT=yes\nEOF\necho "{{ISP_HQ_IP_CIDR}}" > /etc/net/ifaces/{{IF_LAN1}}/ipv4address\ncp /etc/net/ifaces/{{IF_LAN1}}/options /etc/net/ifaces/{{IF_LAN2}}/options\necho "{{ISP_BR_IP_CIDR}}" > /etc/net/ifaces/{{IF_LAN2}}/ipv4address\nsystemctl restart network'
+        },
+        {
+          id: 'isp-3',
+          title: '3. Маршрутизация ядра (ip_forward) и NAT (iptables)',
+          code: 'sed -i \'s/^net.ipv4.ip_forward.*/net.ipv4.ip_forward = 1/\' /etc/net/sysctl.conf\nsysctl -p /etc/net/sysctl.conf\napt-get update && apt-get install -y iptables\niptables -t nat -A POSTROUTING -o {{IF_WAN}} -j MASQUERADE\niptables-save > /etc/sysconfig/iptables\nsystemctl enable --now iptables'
+        },
+        {
+          id: 'isp-4',
+          title: '4. Проверка ISP',
+          tag: 'verify',
+          code: 'ip -br a\niptables -t nat -L -n\nping -c 2 {{DNS_FWD}}',
+          expected: 'На {{IF_LAN1}} адрес {{ISP_HQ_IP_CIDR}}, на {{IF_LAN2}} адрес {{ISP_BR_IP_CIDR}}, в NAT есть MASQUERADE, пинг {{DNS_FWD}} идёт.',
+          trouble: [
+            'Если пинг в интернет не идёт — проверь маршрут по умолчанию: <code>ip r</code>.',
+            'Если нет default gateway, пропиши вручную: <code>echo "default via &lt;IP_шлюза_Proxmox&gt;" &gt; /etc/net/ifaces/{{IF_WAN}}/ipv4route &amp;&amp; systemctl restart network</code>.'
+          ]
+        }
+      ]
+    },
+    {
+      id: 'hq-rtr',
+      tab: '2. HQ-RTR',
+      title: 'HQ-RTR — Маршрутизатор главного офиса',
+      meta: 'FQDN: hq-rtr.{{DOMAIN}} · WAN: {{HQ_RTR_WAN_CIDR}} · VLAN {{VLAN_SRV}}/{{VLAN_CLI}}/{{VLAN_MGMT}} · GRE: {{GRE_HQ_CIDR}}',
+      steps: [
+        {
+          id: 'hqr-1',
+          title: '1. Имя хоста, таймзона и пользователь {{RTR_USER}}',
+          note: 'Пароль задаётся неинтерактивно через <code>chpasswd</code>, чтобы не сломать вставку в xterm.js.',
+          code: 'hostnamectl set-hostname hq-rtr.{{DOMAIN}}\ntimedatectl set-timezone {{TZ}}\nuseradd {{RTR_USER}} -m -s /bin/bash\necho \'{{RTR_USER}}:{{PASS}}\' | chpasswd\nusermod -aG wheel {{RTR_USER}}\necho "{{RTR_USER}} ALL=(ALL) NOPASSWD: ALL" > /etc/sudoers.d/{{RTR_USER}}\nchmod 440 /etc/sudoers.d/{{RTR_USER}}'
+        },
+        {
+          id: 'hqr-2',
+          title: '2. Внешний интерфейс {{IF_WAN}} и внутренний транк {{IF_LAN1}}',
+          code: 'mkdir -p /etc/net/ifaces/{{IF_WAN}} /etc/net/ifaces/{{IF_LAN1}}\ncat << \'EOF\' > /etc/net/ifaces/{{IF_WAN}}/options\nTYPE=eth\nBOOTPROTO=static\nONBOOT=yes\nEOF\necho "{{HQ_RTR_WAN_CIDR}}" > /etc/net/ifaces/{{IF_WAN}}/ipv4address\necho "default via {{ISP_HQ_IP}}" > /etc/net/ifaces/{{IF_WAN}}/ipv4route\ncp /etc/net/ifaces/{{IF_WAN}}/options /etc/net/ifaces/{{IF_LAN1}}/options'
+        },
+        {
+          id: 'hqr-3',
+          title: '3. Подынтерфейсы VLAN {{VLAN_SRV}} (SRV) и VLAN {{VLAN_CLI}} (CLI)',
+          code: 'mkdir -p /etc/net/ifaces/{{IF_LAN1}}.{{VLAN_SRV}} /etc/net/ifaces/{{IF_LAN1}}.{{VLAN_CLI}}\ncat << \'EOF\' > /etc/net/ifaces/{{IF_LAN1}}.{{VLAN_SRV}}/options\nTYPE=vlan\nHOST={{IF_LAN1}}\nVID={{VLAN_SRV}}\nBOOTPROTO=static\nONBOOT=yes\nEOF\necho "{{HQ_SRV_GW_CIDR}}" > /etc/net/ifaces/{{IF_LAN1}}.{{VLAN_SRV}}/ipv4address\ncat << \'EOF\' > /etc/net/ifaces/{{IF_LAN1}}.{{VLAN_CLI}}/options\nTYPE=vlan\nHOST={{IF_LAN1}}\nVID={{VLAN_CLI}}\nBOOTPROTO=static\nONBOOT=yes\nEOF\necho "{{HQ_CLI_GW_CIDR}}" > /etc/net/ifaces/{{IF_LAN1}}.{{VLAN_CLI}}/ipv4address'
+        },
+        {
+          id: 'hqr-4',
+          title: '4. VLAN {{VLAN_MGMT}} (Mgmt) и перезапуск сети',
+          code: 'mkdir -p /etc/net/ifaces/{{IF_LAN1}}.{{VLAN_MGMT}}\ncat << \'EOF\' > /etc/net/ifaces/{{IF_LAN1}}.{{VLAN_MGMT}}/options\nTYPE=vlan\nHOST={{IF_LAN1}}\nVID={{VLAN_MGMT}}\nBOOTPROTO=static\nONBOOT=yes\nEOF\necho "{{HQ_MGMT_GW_CIDR}}" > /etc/net/ifaces/{{IF_LAN1}}.{{VLAN_MGMT}}/ipv4address\nsystemctl restart network\nip -br a',
+          expected: 'Все интерфейсы UP: {{IF_WAN}} ({{HQ_RTR_WAN_CIDR}}), {{IF_LAN1}}.{{VLAN_SRV}}, {{IF_LAN1}}.{{VLAN_CLI}}, {{IF_LAN1}}.{{VLAN_MGMT}}.'
+        },
+        {
+          id: 'hqr-5',
+          title: '5. IP Forwarding и NAT (iptables)',
+          code: 'sed -i \'s/^net.ipv4.ip_forward.*/net.ipv4.ip_forward = 1/\' /etc/net/sysctl.conf\nsysctl -p /etc/net/sysctl.conf\napt-get update && apt-get install -y iptables\niptables -t nat -A POSTROUTING -o {{IF_WAN}} -j MASQUERADE\niptables-save > /etc/sysconfig/iptables\nsystemctl enable --now iptables'
+        },
+        {
+          id: 'hqr-6',
+          title: '6. DHCP-сервер для HQ-CLI (VLAN {{VLAN_CLI}})',
+          note: 'Маска <code>{{HQ_CLI_MASK}}</code> и диапазон <code>{{HQ_CLI_DHCP_START}} – {{HQ_CLI_DHCP_END}}</code> вычислены автоматически.',
+          code: 'apt-get install -y dhcp-server\ncat << \'EOF\' > /etc/dhcp/dhcpd.conf\ndefault-lease-time 600;\nmax-lease-time 7200;\nsubnet {{HQ_CLI_NETWORK}} netmask {{HQ_CLI_MASK}} {\n    range {{HQ_CLI_DHCP_START}} {{HQ_CLI_DHCP_END}};\n    option routers {{HQ_CLI_GW}};\n    option domain-name "{{DOMAIN}}";\n    option domain-name-servers {{HQ_SRV_IP}};\n}\nEOF\ndhcpd -t\nsed -i \'s/^DHCPDARGS=.*/DHCPDARGS="{{IF_LAN1}}.{{VLAN_CLI}}"/\' /etc/sysconfig/dhcpd\nsystemctl enable --now dhcpd',
+          expected: 'Команда dhcpd -t без ошибок, служба dhcpd active (running).',
+          trouble: [
+            'Конфиг сервера — именно <code>/etc/dhcp/dhcpd.conf</code> (НЕ <code>/etc/dhcpcd.conf</code>!).',
+            'Если <code>dhcpd</code> падает — проверь, что интерфейс <code>{{IF_LAN1}}.{{VLAN_CLI}}</code> в состоянии UP и на нём есть IP.'
+          ]
+        },
+        {
+          id: 'hqr-7',
+          title: '7. GRE-туннель tun0 (к BR-RTR)',
+          code: 'mkdir -p /etc/net/ifaces/tun0\ncat << \'EOF\' > /etc/net/ifaces/tun0/options\nTYPE=iptun\nTUNTYPE=gre\nTUNLOCAL={{HQ_RTR_WAN_IP}}\nTUNREMOTE={{BR_RTR_WAN_IP}}\nTUNOPTIONS=\'ttl 64\'\nONBOOT=yes\nEOF\necho "{{GRE_HQ_CIDR}}" > /etc/net/ifaces/tun0/ipv4address\nsystemctl restart network\nip -br a | grep tun0'
+        },
+        {
+          id: 'hqr-8',
+          title: '8. Установка FRR и настройка OSPF (неинтерактивно)',
+          code: 'apt-get install -y frr\nsed -i \'s/^ospfd=no/ospfd=yes/\' /etc/frr/daemons\nsystemctl enable --now frr\nvtysh -c "conf t" \\\n  -c "interface tun0" \\\n  -c "ip ospf authentication message-digest" \\\n  -c "ip ospf message-digest-key 1 md5 {{OSPF_KEY}}" \\\n  -c "no ip ospf passive" \\\n  -c "exit" \\\n  -c "router ospf" \\\n  -c "ospf router-id 1.1.1.1" \\\n  -c "passive-interface default" \\\n  -c "network {{GRE_NET}} area 0" \\\n  -c "network {{HQ_MGMT_NET}} area 0" \\\n  -c "network {{HQ_SRV_NET}} area 0" \\\n  -c "network {{HQ_CLI_NET}} area 0" \\\n  -c "end" -c "write memory"'
+        },
+        {
+          id: 'hqr-9',
+          title: '9. Проверка HQ-RTR',
+          tag: 'verify',
+          code: 'ping -c 2 {{DNS_FWD}}\nsystemctl is-active dhcpd frr iptables\nvtysh -c "show ip ospf neighbor"\nip r',
+          expected: 'Все 3 службы active, интернет пингуется. После настройки BR-RTR в show ip ospf neighbor появится сосед в статусе Full и маршрут на {{BR_LAN_NET}}.',
+          trouble: [
+            'Если соседства OSPF нет — сверь ключ MD5 на обоих концах (<code>{{OSPF_KEY}}</code>, цифра 0, а не буква o).',
+            'Посмотреть конфиг FRR: <code>vtysh -c "show running-config"</code>.'
+          ]
+        },
+        {
+          id: 'hqr-10',
+          title: '10. DNS (выполнять после настройки HQ-SRV)',
+          code: 'echo "nameserver {{HQ_SRV_IP}}" > /etc/net/ifaces/{{IF_WAN}}/resolv.conf\nsystemctl restart network'
+        }
+      ]
+    },
+    {
+      id: 'br-rtr',
+      tab: '3. BR-RTR',
+      title: 'BR-RTR — Маршрутизатор филиала',
+      meta: 'FQDN: br-rtr.{{DOMAIN}} · WAN: {{BR_RTR_WAN_CIDR}} · LAN: {{BR_LAN_GW_CIDR}} · GRE: {{GRE_BR_CIDR}}',
+      steps: [
+        {
+          id: 'brr-1',
+          title: '1. Имя хоста, таймзона и пользователь {{RTR_USER}}',
+          code: 'hostnamectl set-hostname br-rtr.{{DOMAIN}}\ntimedatectl set-timezone {{TZ}}\nuseradd {{RTR_USER}} -m -s /bin/bash\necho \'{{RTR_USER}}:{{PASS}}\' | chpasswd\nusermod -aG wheel {{RTR_USER}}\necho "{{RTR_USER}} ALL=(ALL) NOPASSWD: ALL" > /etc/sudoers.d/{{RTR_USER}}\nchmod 440 /etc/sudoers.d/{{RTR_USER}}'
+        },
+        {
+          id: 'brr-2',
+          title: '2. Сетевые интерфейсы {{IF_WAN}} и {{IF_LAN1}}',
+          code: 'mkdir -p /etc/net/ifaces/{{IF_WAN}} /etc/net/ifaces/{{IF_LAN1}}\ncat << \'EOF\' > /etc/net/ifaces/{{IF_WAN}}/options\nTYPE=eth\nBOOTPROTO=static\nONBOOT=yes\nEOF\necho "{{BR_RTR_WAN_CIDR}}" > /etc/net/ifaces/{{IF_WAN}}/ipv4address\necho "default via {{ISP_BR_IP}}" > /etc/net/ifaces/{{IF_WAN}}/ipv4route\ncp /etc/net/ifaces/{{IF_WAN}}/options /etc/net/ifaces/{{IF_LAN1}}/options\necho "{{BR_LAN_GW_CIDR}}" > /etc/net/ifaces/{{IF_LAN1}}/ipv4address'
+        },
+        {
+          id: 'brr-3',
+          title: '3. GRE-туннель tun0 и перезапуск сети',
+          code: 'mkdir -p /etc/net/ifaces/tun0\ncat << \'EOF\' > /etc/net/ifaces/tun0/options\nTYPE=iptun\nTUNTYPE=gre\nTUNLOCAL={{BR_RTR_WAN_IP}}\nTUNREMOTE={{HQ_RTR_WAN_IP}}\nTUNOPTIONS=\'ttl 64\'\nONBOOT=yes\nEOF\necho "{{GRE_BR_CIDR}}" > /etc/net/ifaces/tun0/ipv4address\nsystemctl restart network\nip -br a'
+        },
+        {
+          id: 'brr-4',
+          title: '4. IP Forwarding и NAT (iptables)',
+          code: 'sed -i \'s/^net.ipv4.ip_forward.*/net.ipv4.ip_forward = 1/\' /etc/net/sysctl.conf\nsysctl -p /etc/net/sysctl.conf\napt-get update && apt-get install -y iptables\niptables -t nat -A POSTROUTING -o {{IF_WAN}} -j MASQUERADE\niptables-save > /etc/sysconfig/iptables\nsystemctl enable --now iptables'
+        },
+        {
+          id: 'brr-5',
+          title: '5. Установка FRR и настройка OSPF (неинтерактивно)',
+          code: 'apt-get install -y frr\nsed -i \'s/^ospfd=no/ospfd=yes/\' /etc/frr/daemons\nsystemctl enable --now frr\nvtysh -c "conf t" \\\n  -c "interface tun0" \\\n  -c "ip ospf authentication message-digest" \\\n  -c "ip ospf message-digest-key 1 md5 {{OSPF_KEY}}" \\\n  -c "no ip ospf passive" \\\n  -c "exit" \\\n  -c "router ospf" \\\n  -c "ospf router-id 2.2.2.2" \\\n  -c "passive-interface default" \\\n  -c "network {{GRE_NET}} area 0" \\\n  -c "network {{BR_LAN_NET}} area 0" \\\n  -c "end" -c "write memory"'
+        },
+        {
+          id: 'brr-6',
+          title: '6. Проверка связности GRE + OSPF',
+          tag: 'verify',
+          code: 'vtysh -c "show ip ospf neighbor"\nip r\nping -c 3 {{GRE_HQ_IP}}\nping -c 3 {{HQ_SRV_GW}}',
+          expected: 'Состояние соседа Full, в таблице маршрутов видны сети HQ ({{HQ_SRV_NET}}, {{HQ_CLI_NET}}), пинг на {{HQ_SRV_GW}} идёт.',
+          trouble: [
+            'Если <code>show ip ospf neighbor</code> пустой — проверь <code>ping {{GRE_HQ_IP}}</code> и сверь <code>{{OSPF_KEY}}</code> на обоих роутерах.',
+            'Если случайно создал лишний интерфейс в vtysh — сначала зайди в него и выполни <code>no ip ospf passive</code>, затем <code>no interface &lt;имя&gt;</code> и <code>write memory</code>.'
+          ]
+        },
+        {
+          id: 'brr-7',
+          title: '7. DNS (выполнять после настройки HQ-SRV)',
+          code: 'echo "nameserver {{HQ_SRV_IP}}" > /etc/net/ifaces/{{IF_WAN}}/resolv.conf\nsystemctl restart network'
+        }
+      ]
+    },
+    {
+      id: 'hq-srv',
+      tab: '4. HQ-SRV',
+      title: 'HQ-SRV — Сервер главного офиса (SSH + DNS BIND9)',
+      meta: 'FQDN: hq-srv.{{DOMAIN}} · IP: {{HQ_SRV_IP_CIDR}} · GW: {{HQ_SRV_GW}} · SSH: {{SSH_PORT}} ({{SRV_USER}})',
+      steps: [
+        {
+          id: 'hqs-1',
+          title: '1. Имя хоста, таймзона и статическая сеть',
+          code: 'hostnamectl set-hostname hq-srv.{{DOMAIN}}\ntimedatectl set-timezone {{TZ}}\nmkdir -p /etc/net/ifaces/{{IF_SRV}}\ncat << \'EOF\' > /etc/net/ifaces/{{IF_SRV}}/options\nTYPE=eth\nBOOTPROTO=static\nONBOOT=yes\nEOF\necho "{{HQ_SRV_IP_CIDR}}" > /etc/net/ifaces/{{IF_SRV}}/ipv4address\necho "default via {{HQ_SRV_GW}}" > /etc/net/ifaces/{{IF_SRV}}/ipv4route\necho "nameserver {{DNS_FWD}}" > /etc/net/ifaces/{{IF_SRV}}/resolv.conf\nsystemctl restart network'
+        },
+        {
+          id: 'hqs-2',
+          title: '2. Пользователь {{SRV_USER}} (UID {{SRV_UID}}, sudo без пароля)',
+          code: 'useradd {{SRV_USER}} -u {{SRV_UID}} -m -s /bin/bash\necho \'{{SRV_USER}}:{{PASS}}\' | chpasswd\nusermod -aG wheel {{SRV_USER}}\necho "{{SRV_USER}} ALL=(ALL) NOPASSWD: ALL" > /etc/sudoers.d/{{SRV_USER}}\nchmod 440 /etc/sudoers.d/{{SRV_USER}}\nid {{SRV_USER}}'
+        },
+        {
+          id: 'hqs-3',
+          title: '3. Настройка SSH (порт {{SSH_PORT}}, MaxAuthTries 2, баннер)',
+          code: 'echo "Authorized access only" > /etc/ssh/banner\ncat << \'EOF\' > /etc/openssh/sshd_config.d/exam.conf\nPort {{SSH_PORT}}\nAllowUsers {{SRV_USER}}\nMaxAuthTries 2\nBanner /etc/ssh/banner\nEOF\nsshd -t && systemctl enable --now sshd && systemctl restart sshd',
+          trouble: [
+            'В ALT Linux конфиг SSH лежит в <code>/etc/openssh/sshd_config</code>. Если папка <code>sshd_config.d</code> не подключена (проверь <code>grep Include /etc/openssh/sshd_config</code>), допиши эти 4 строки напрямую в конец <code>/etc/openssh/sshd_config</code> и сделай <code>sshd -t && systemctl restart sshd</code>.'
+          ]
+        },
+        {
+          id: 'hqs-4',
+          title: '4. Установка BIND9 и настройка options.conf',
+          code: 'apt-get update && apt-get install -y bind bind-utils\ncat << \'EOF\' > /etc/bind/options.conf\noptions {\n    directory "/etc/bind/zone";\n    listen-on { any; };\n    listen-on-v6 { none; };\n    allow-query { any; };\n    recursion yes;\n    forwarders { {{DNS_FWD}}; };\n    dnssec-validation no;\n};\nEOF'
+        },
+        {
+          id: 'hqs-5',
+          title: '5. Описание прямой и обратной зон (local.conf)',
+          code: 'cat << \'EOF\' > /etc/bind/local.conf\nzone "{{DOMAIN}}" {\n    type master;\n    file "{{DOMAIN}}.zone";\n};\nzone "{{HQ_SRV_REV_ZONE}}" {\n    type master;\n    file "rev.hq-srv.zone";\n};\nEOF'
+        },
+        {
+          id: 'hqs-6',
+          title: '6. Файл прямой зоны {{DOMAIN}}',
+          code: 'cat << \'EOF\' > /etc/bind/zone/{{DOMAIN}}.zone\n$TTL 86400\n@   IN  SOA hq-srv.{{DOMAIN}}. root.{{DOMAIN}}. ( 202601 3600 900 604800 86400 )\n@       IN  NS  hq-srv.{{DOMAIN}}.\nhq-srv  IN  A   {{HQ_SRV_IP}}\nhq-rtr  IN  A   {{HQ_SRV_GW}}\nbr-rtr  IN  A   {{BR_LAN_GW}}\nbr-srv  IN  A   {{BR_SRV_IP}}\nhq-cli  IN  A   {{HQ_CLI_DHCP_START}}\ndocker  IN  A   {{ISP_HQ_IP}}\nweb     IN  A   {{ISP_BR_IP}}\nEOF'
+        },
+        {
+          id: 'hqs-7',
+          title: '7. Файл обратной зоны ({{HQ_SRV_REV_ZONE}}) и запуск BIND9',
+          code: 'cat << \'EOF\' > /etc/bind/zone/rev.hq-srv.zone\n$TTL 86400\n@   IN  SOA hq-srv.{{DOMAIN}}. root.{{DOMAIN}}. ( 202601 3600 900 604800 86400 )\n@                 IN  NS  hq-srv.{{DOMAIN}}.\n{{HQ_SRV_GW_LAST}}  IN  PTR hq-rtr.{{DOMAIN}}.\n{{HQ_SRV_IP_LAST}}  IN  PTR hq-srv.{{DOMAIN}}.\nEOF\nchown -R named:named /etc/bind/zone\nnamed-checkconf\nnamed-checkzone {{DOMAIN}} /etc/bind/zone/{{DOMAIN}}.zone\nsystemctl enable --now bind && systemctl restart bind\necho "nameserver 127.0.0.1" > /etc/net/ifaces/{{IF_SRV}}/resolv.conf\nsystemctl restart network'
+        },
+        {
+          id: 'hqs-8',
+          title: '8. Проверка HQ-SRV (SSH и DNS)',
+          tag: 'verify',
+          code: 'ss -tlnp | grep {{SSH_PORT}}\ndig @127.0.0.1 hq-srv.{{DOMAIN}} +short\ndig @127.0.0.1 -x {{HQ_SRV_IP}} +short\ndig @127.0.0.1 br-srv.{{DOMAIN}} +short',
+          expected: 'Порт {{SSH_PORT}} слушается sshd; dig возвращает {{HQ_SRV_IP}}, hq-srv.{{DOMAIN}}. и {{BR_SRV_IP}}.',
+          trouble: [
+            'Если BIND9 не запускается — проверь синтаксис <code>named-checkconf</code> и логи <code>journalctl -u bind -n 30 --no-pager</code>.',
+            'После получения DHCP-адреса на HQ-CLI проверь, какой IP ему выдался, и при необходимости обнови строку <code>hq-cli</code> в файле зоны.'
+          ]
+        }
+      ]
+    },
+    {
+      id: 'br-srv',
+      tab: '5. BR-SRV',
+      title: 'BR-SRV — Сервер филиала (Сеть + SSH)',
+      meta: 'FQDN: br-srv.{{DOMAIN}} · IP: {{BR_SRV_IP_CIDR}} · GW: {{BR_LAN_GW}} · SSH: {{SSH_PORT}} ({{SRV_USER}})',
+      steps: [
+        {
+          id: 'brs-1',
+          title: '1. Имя хоста, таймзона и статическая сеть',
+          code: 'hostnamectl set-hostname br-srv.{{DOMAIN}}\ntimedatectl set-timezone {{TZ}}\nmkdir -p /etc/net/ifaces/{{IF_SRV}}\ncat << \'EOF\' > /etc/net/ifaces/{{IF_SRV}}/options\nTYPE=eth\nBOOTPROTO=static\nONBOOT=yes\nEOF\necho "{{BR_SRV_IP_CIDR}}" > /etc/net/ifaces/{{IF_SRV}}/ipv4address\necho "default via {{BR_LAN_GW}}" > /etc/net/ifaces/{{IF_SRV}}/ipv4route\necho "nameserver {{HQ_SRV_IP}}" > /etc/net/ifaces/{{IF_SRV}}/resolv.conf\nsystemctl restart network'
+        },
+        {
+          id: 'brs-2',
+          title: '2. Пользователь {{SRV_USER}} (UID {{SRV_UID}}, sudo без пароля)',
+          code: 'useradd {{SRV_USER}} -u {{SRV_UID}} -m -s /bin/bash\necho \'{{SRV_USER}}:{{PASS}}\' | chpasswd\nusermod -aG wheel {{SRV_USER}}\necho "{{SRV_USER}} ALL=(ALL) NOPASSWD: ALL" > /etc/sudoers.d/{{SRV_USER}}\nchmod 440 /etc/sudoers.d/{{SRV_USER}}\nid {{SRV_USER}}'
+        },
+        {
+          id: 'brs-3',
+          title: '3. Настройка SSH (порт {{SSH_PORT}}, MaxAuthTries 2, баннер)',
+          code: 'echo "Authorized access only" > /etc/ssh/banner\ncat << \'EOF\' > /etc/openssh/sshd_config.d/exam.conf\nPort {{SSH_PORT}}\nAllowUsers {{SRV_USER}}\nMaxAuthTries 2\nBanner /etc/ssh/banner\nEOF\nsshd -t && systemctl enable --now sshd && systemctl restart sshd'
+        },
+        {
+          id: 'brs-4',
+          title: '4. Проверка BR-SRV',
+          tag: 'verify',
+          code: 'ip -br a\nss -tlnp | grep {{SSH_PORT}}\nping -c 2 {{HQ_SRV_IP}}\nping -c 2 hq-srv.{{DOMAIN}}',
+          expected: 'IP {{BR_SRV_IP_CIDR}}, порт {{SSH_PORT}} слушается, пинг по IP и по имени hq-srv.{{DOMAIN}} проходит.'
+        }
+      ]
+    },
+    {
+      id: 'hq-cli',
+      tab: '6. HQ-CLI',
+      title: 'HQ-CLI — Рабочая станция (DHCP + финальные проверки)',
+      meta: 'FQDN: hq-cli.{{DOMAIN}} · VLAN {{VLAN_CLI}} · DHCP: {{HQ_CLI_DHCP_START}}–{{HQ_CLI_DHCP_END}}',
+      steps: [
+        {
+          id: 'hqc-1',
+          title: '1. Имя хоста, таймзона и проверка DHCP',
+          code: 'hostnamectl set-hostname hq-cli.{{DOMAIN}}\ntimedatectl set-timezone {{TZ}}\nip -br a\ncat /etc/resolv.conf',
+          expected: 'Получен IP из диапазона {{HQ_CLI_DHCP_START}}–{{HQ_CLI_DHCP_END}}, DNS = {{HQ_SRV_IP}}, домен поиска = {{DOMAIN}}.'
+        },
+        {
+          id: 'hqc-2',
+          title: '2. Проверка DNS, маршрутизации через GRE и интернета',
+          tag: 'verify',
+          code: 'ping -c 2 hq-srv.{{DOMAIN}}\nping -c 2 br-srv.{{DOMAIN}}\nping -c 2 {{DNS_FWD}}',
+          expected: 'Все 3 пинга успешны (0% packet loss).'
+        },
+        {
+          id: 'hqc-3',
+          title: '3. Проверка SSH на серверы (порт {{SSH_PORT}})',
+          tag: 'verify',
+          note: 'Должен показаться баннер <code>Authorized access only</code> и пустить пользователя <code>{{SRV_USER}}</code> с паролем <code>{{PASS}}</code>.',
+          code: 'ssh -p {{SSH_PORT}} {{SRV_USER}}@hq-srv.{{DOMAIN}}\nssh -p {{SSH_PORT}} {{SRV_USER}}@br-srv.{{DOMAIN}}'
+        }
+      ]
+    }
+  ];
+
+  /* ==================== STATE ==================== */
+  var state = {
+    preset: 'base',
+    cfg: Object.assign({}, PRESETS.base),
+    activeTab: 'prep',
+    checked: {},
+    theme: 'dark',
+    configCollapsed: false
+  };
+
+  function safeLoad() {
+    try {
+      var raw = window.localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (parsed && parsed.cfg) {
+          state.cfg = Object.assign({}, PRESETS.base, parsed.cfg);
+          state.preset = parsed.preset || 'custom';
+          state.activeTab = parsed.activeTab || 'prep';
+          state.checked = parsed.checked || {};
+          state.theme = parsed.theme || 'dark';
+          state.configCollapsed = !!parsed.configCollapsed;
+        }
+      }
+    } catch (e) { /* ignore storage errors in strict incognito */ }
+
+    try {
+      if (window.location.hash && window.location.hash.indexOf('#cfg=') === 0) {
+        var b64 = decodeURIComponent(window.location.hash.slice(5));
+        var fromHash = JSON.parse(atob(b64));
+        if (fromHash && typeof fromHash === 'object') {
+          state.cfg = Object.assign({}, PRESETS.base, fromHash);
+          state.preset = 'custom';
+        }
+      }
+    } catch (e) { /* ignore invalid hash */ }
+  }
+
+  function safeSave() {
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) { /* ignore storage errors in strict incognito */ }
+  }
+
+  /* ==================== TEMPLATE ENGINE ==================== */
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+  }
+
+  function renderPlain(template, vars) {
+    return String(template).replace(/\{\{([A-Z0-9_]+)\}\}/g, function (_, k) {
+      return vars[k] !== undefined ? vars[k] : '{{' + k + '}}';
+    });
+  }
+
+  function renderHighlighted(template, vars) {
+    var escaped = escapeHtml(template);
+    return escaped.replace(/\{\{([A-Z0-9_]+)\}\}/g, function (_, k) {
+      var val = vars[k] !== undefined ? escapeHtml(vars[k]) : '{{' + k + '}}';
+      return '<span class="var-hl" title="' + k + '">' + val + '</span>';
+    });
+  }
+
+  /* ==================== CLIPBOARD (HTTPS + FALLBACK) ==================== */
+  function normalizeForPaste(text) {
+    return String(text)
+      .replace(/\r\n/g, '\n')
+      .replace(/\r/g, '\n')
+      .split('\n')
+      .map(function (line) { return line.replace(/[ \t]+$/, ''); })
+      .join('\n')
+      .trim();
+  }
+
+  function copyText(rawText, btn) {
+    var clean = normalizeForPaste(rawText);
+    function markOk() {
+      var orig = btn.getAttribute('data-label') || 'Копировать';
+      btn.textContent = 'Скопировано ✓';
+      btn.classList.add('copied');
+      setTimeout(function () {
+        btn.textContent = orig;
+        btn.classList.remove('copied');
+      }, 1500);
+    }
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = clean;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-9999px';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); markOk(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(clean).then(markOk, fallback);
+    } else {
+      fallback();
+    }
+  }
+
+  /* ==================== RENDER UI ==================== */
+  function buildFormFields(containerId, list) {
+    var box = document.getElementById(containerId);
+    box.innerHTML = '';
+    list.forEach(function (f) {
+      var div = document.createElement('div');
+      div.className = 'field';
+      var lbl = document.createElement('label');
+      lbl.setAttribute('for', 'fld_' + f.key);
+      lbl.textContent = f.label;
+      var inp = document.createElement('input');
+      inp.id = 'fld_' + f.key;
+      inp.type = 'text';
+      inp.value = state.cfg[f.key] || '';
+      if (f.placeholder) inp.placeholder = f.placeholder;
+      inp.addEventListener('input', function () {
+        state.cfg[f.key] = inp.value.trim();
+        state.preset = 'custom';
+        safeSave();
+        updateAll();
+      });
+      div.appendChild(lbl);
+      div.appendChild(inp);
+      if (f.cidr) {
+        var hint = document.createElement('div');
+        hint.className = 'hint';
+        hint.id = 'hint_' + f.key;
+        div.appendChild(hint);
+      }
+      box.appendChild(div);
+    });
+  }
+
+  function syncFormValues(vars) {
+    MAIN_FIELDS.concat(IFACE_FIELDS).forEach(function (f) {
+      var inp = document.getElementById('fld_' + f.key);
+      if (inp && document.activeElement !== inp) {
+        inp.value = state.cfg[f.key] || '';
+      }
+      if (f.cidr) {
+        var p = vars._parsed[f.key];
+        var hint = document.getElementById('hint_' + f.key);
+        if (inp) inp.classList.toggle('invalid', !(p && p.valid));
+        if (hint) {
+          if (p && p.valid) {
+            hint.className = 'hint';
+            hint.textContent = '.1=' + p.ip1 + ' · .2=' + p.ip2 + ' (' + p.netmask + ')';
+          } else {
+            hint.className = 'hint err';
+            hint.textContent = 'Формат: x.x.x.x/маска (напр. 172.30.100.0/29)';
+          }
+        }
+      }
+    });
+
+    // Preset active state
+    var btns = document.querySelectorAll('#presetsBar button');
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].classList.toggle('preset-active', btns[i].getAttribute('data-preset') === state.preset);
+    }
+  }
+
+  function renderSummaryTable(vars) {
+    var rows = [
+      ['ISP', vars.IF_LAN1 + ' (→HQ) / ' + vars.IF_LAN2 + ' (→BR)', vars.ISP_HQ_IP_CIDR + ' / ' + vars.ISP_BR_IP_CIDR],
+      ['HQ-RTR', vars.IF_WAN + ' (WAN) · tun0 (GRE)', vars.HQ_RTR_WAN_CIDR + ' · ' + vars.GRE_HQ_CIDR],
+      ['HQ-RTR VLANs', '.' + vars.VLAN_SRV + ' / .' + vars.VLAN_CLI + ' / .' + vars.VLAN_MGMT, vars.HQ_SRV_GW_CIDR + ' · ' + vars.HQ_CLI_GW_CIDR + ' · ' + vars.HQ_MGMT_GW_CIDR],
+      ['BR-RTR', vars.IF_WAN + ' (WAN) · ' + vars.IF_LAN1 + ' (LAN) · tun0', vars.BR_RTR_WAN_CIDR + ' · ' + vars.BR_LAN_GW_CIDR + ' · ' + vars.GRE_BR_CIDR],
+      ['HQ-SRV', vars.IF_SRV + ' (VLAN ' + vars.VLAN_SRV + ')', vars.HQ_SRV_IP_CIDR + ' (GW ' + vars.HQ_SRV_GW + ')'],
+      ['BR-SRV', vars.IF_SRV + ' (BR LAN)', vars.BR_SRV_IP_CIDR + ' (GW ' + vars.BR_LAN_GW + ')'],
+      ['HQ-CLI (DHCP)', 'VLAN ' + vars.VLAN_CLI, vars.HQ_CLI_DHCP_START + ' – ' + vars.HQ_CLI_DHCP_END + ' (mask ' + vars.HQ_CLI_MASK + ')']
+    ];
+    var html = '<table class="ip-table"><thead><tr><th>Устройство</th><th>Интерфейсы</th><th>Адресация</th></tr></thead><tbody>';
+    rows.forEach(function (r) {
+      html += '<tr><td>' + escapeHtml(r[0]) + '</td><td>' + escapeHtml(r[1]) + '</td><td>' + escapeHtml(r[2]) + '</td></tr>';
+    });
+    html += '</tbody></table>';
+    document.getElementById('ipSummaryTable').innerHTML = html;
+  }
+
+  function renderTabs() {
+    var nav = document.getElementById('vmTabs');
+    nav.innerHTML = '';
+    var totalSteps = 0, totalDone = 0;
+
+    MACHINES.forEach(function (m) {
+      var done = 0;
+      m.steps.forEach(function (s) {
+        totalSteps++;
+        if (state.checked[s.id]) { done++; totalDone++; }
+      });
+
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'tab-btn' + (m.id === state.activeTab ? ' active' : '') + (done === m.steps.length ? ' done-all' : '');
+      btn.innerHTML = '<span>' + escapeHtml(m.tab) + '</span><span class="tab-progress">' + done + '/' + m.steps.length + '</span>';
+      btn.addEventListener('click', function () {
+        state.activeTab = m.id;
+        safeSave();
+        updateAll();
+      });
+      nav.appendChild(btn);
+    });
+
+    document.getElementById('overallProgress').textContent = 'Готово: ' + totalDone + ' / ' + totalSteps;
+  }
+
+  function renderActiveMachine(vars) {
+    var m = MACHINES.find(function (x) { return x.id === state.activeTab; }) || MACHINES[0];
+    var wrap = document.getElementById('vmContent');
+    wrap.innerHTML = '';
+
+    var banner = document.createElement('div');
+    banner.className = 'vm-banner';
+    banner.innerHTML =
+      '<div><h1>' + escapeHtml(m.title) + '</h1><div class="vm-meta">' + renderHighlighted(m.meta, vars) + '</div></div>';
+    wrap.appendChild(banner);
+
+    m.steps.forEach(function (step) {
+      var isDone = !!state.checked[step.id];
+      var card = document.createElement('article');
+      card.className = 'step-card' + (isDone ? ' completed' : '');
+
+      var head = document.createElement('div');
+      head.className = 'step-head';
+
+      var left = document.createElement('div');
+      left.className = 'step-title-wrap';
+
+      var chk = document.createElement('input');
+      chk.type = 'checkbox';
+      chk.className = 'step-check';
+      chk.checked = isDone;
+      chk.title = 'Отметить шаг выполненным';
+      chk.addEventListener('change', function () {
+        state.checked[step.id] = chk.checked;
+        safeSave();
+        updateAll();
+      });
+
+      var title = document.createElement('span');
+      title.className = 'step-title';
+      title.textContent = renderPlain(step.title, vars);
+
+      left.appendChild(chk);
+      left.appendChild(title);
+
+      if (step.tag === 'verify') {
+        var tag = document.createElement('span');
+        tag.className = 'step-tag verify';
+        tag.textContent = 'Проверка';
+        left.appendChild(tag);
+      }
+
+      var copyBtn = document.createElement('button');
+      copyBtn.type = 'button';
+      copyBtn.className = 'primary';
+      copyBtn.textContent = 'Копировать';
+      copyBtn.setAttribute('data-label', 'Копировать');
+      copyBtn.addEventListener('click', function () {
+        copyText(renderPlain(step.code, vars), copyBtn);
+      });
+
+      head.appendChild(left);
+      head.appendChild(copyBtn);
+      card.appendChild(head);
+
+      var body = document.createElement('div');
+      body.className = 'step-body';
+
+      if (step.note) {
+        var note = document.createElement('p');
+        note.className = 'step-note';
+        note.innerHTML = renderPlain(step.note, vars);
+        body.appendChild(note);
+      }
+
+      var codeWrap = document.createElement('div');
+      codeWrap.className = 'code-wrap';
+      var pre = document.createElement('pre');
+      pre.className = 'code';
+      pre.innerHTML = renderHighlighted(step.code, vars);
+      codeWrap.appendChild(pre);
+      body.appendChild(codeWrap);
+
+      card.appendChild(body);
+      wrap.appendChild(card);
+    });
+  }
+
+  function applyTheme() {
+    document.documentElement.setAttribute('data-theme', state.theme);
+    document.getElementById('btnTheme').textContent = state.theme === 'dark' ? 'Светлая тема' : 'Тёмная тема';
+  }
+
+  function applyConfigCollapse() {
+    document.getElementById('configBody').classList.toggle('collapsed', state.configCollapsed);
+    document.getElementById('configArrow').textContent = state.configCollapsed ? '▶' : '▼';
+  }
+
+  function updateAll() {
+    var vars = computeVars(state.cfg);
+    syncFormValues(vars);
+    renderSummaryTable(vars);
+    renderTabs();
+    renderActiveMachine(vars);
+  }
+
+  /* ==================== INIT & EVENTS ==================== */
+  safeLoad();
+  buildFormFields('mainFields', MAIN_FIELDS);
+  buildFormFields('ifaceFields', IFACE_FIELDS);
+  applyTheme();
+  applyConfigCollapse();
+  updateAll();
+
+  document.getElementById('configHeader').addEventListener('click', function (e) {
+    if (e.target.closest('#presetsBar')) return;
+    state.configCollapsed = !state.configCollapsed;
+    safeSave();
+    applyConfigCollapse();
+  });
+
+  document.getElementById('btnToggleConfig').addEventListener('click', function () {
+    state.configCollapsed = !state.configCollapsed;
+    safeSave();
+    applyConfigCollapse();
+  });
+
+  document.getElementById('presetsBar').addEventListener('click', function (e) {
+    var btn = e.target.closest('button[data-preset]');
+    if (!btn) return;
+    var key = btn.getAttribute('data-preset');
+    if (PRESETS[key]) {
+      state.preset = key;
+      state.cfg = Object.assign({}, PRESETS[key]);
+      safeSave();
+      updateAll();
+    }
+  });
+
+  document.getElementById('btnResetChecks').addEventListener('click', function () {
+    state.checked = {};
+    safeSave();
+    updateAll();
+  });
+
+  document.getElementById('btnTheme').addEventListener('click', function () {
+    state.theme = state.theme === 'dark' ? 'light' : 'dark';
+    safeSave();
+    applyTheme();
+  });
+})();
+</script>
+</body>
+</html>
